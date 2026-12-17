@@ -1,0 +1,34 @@
+name: Build Zircon Launcher
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: 拉取源码
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 配置 MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: 还原 NuGet 依赖
+        uses: nuget/setup-nuget@v2
+
+      - name: 执行还原
+        run: nuget restore "Zircon Launcher.sln"
+
+      - name: 编译 Release 版本
+        run: msbuild "Zircon Launcher.sln" /p:Configuration=Release /m
+
+      - name: 打包上传编译产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zircon-Launcher-Release
+          path: Launcher/bin/Release/
